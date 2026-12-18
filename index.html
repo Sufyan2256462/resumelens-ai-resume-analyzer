@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Resume Analyzer + Job Match — Muhammad Sufyan</title>
+<meta name="description" content="Analyze your resume against a job description: ATS-style score, keyword match, skill gaps and concrete fixes. Runs 100% in your browser." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='%237c5cff' stroke-width='10'/%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='%2300d4ff' stroke-width='10' stroke-dasharray='180 264' stroke-linecap='round' transform='rotate(-90 50 50)'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Main">
+    <a class="brand" href="#top" aria-label="AI Resume Analyzer — home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="30" height="30"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="11"/><circle cx="50" cy="50" r="40" fill="none" stroke="#00d4ff" stroke-width="11" stroke-dasharray="175 252" stroke-linecap="round" transform="rotate(-90 50 50)"/></svg>
+      </span>
+      <span>Resume<span class="brand-accent">Lens</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#analyzer">Analyzer</a>
+      <a href="#how">How it works</a>
+      <a class="nav-cta" href="https://github.com/Sufyan2256462" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero container">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Daily Build · AI + Web · Runs 100% in your browser</p>
+    <h1>Will your resume<br />survive the <span class="accent-word">ATS?</span></h1>
+    <p class="hero-sub">Paste your resume and the job description. Get an instant ATS-style score, keyword match, skill gaps and a concrete fix list — no sign-up, no uploads, your data never leaves this tab.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#analyzer">Analyze my resume ↓</a>
+      <button class="btn btn-ghost" id="btn-sample-hero" type="button">▶ Load sample demo</button>
+    </div>
+    <ul class="hero-points">
+      <li><strong>200+</strong> skills detected</li>
+      <li><strong>5</strong> section checks</li>
+      <li><strong>0</strong> data uploaded</li>
+    </ul>
+  </section>
+
+  <section class="container" id="analyzer" aria-labelledby="analyzer-title">
+    <div class="section-head">
+      <p class="section-tag">01 — Analyzer</p>
+      <h2 id="analyzer-title">Resume vs. job description</h2>
+    </div>
+
+    <div class="input-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h3><span class="step">1</span> Your resume</h3>
+          <span class="word-count" id="resume-count">0 words</span>
+        </div>
+        <label class="sr-only" for="resume-input">Resume text</label>
+        <textarea id="resume-input" rows="14" placeholder="Paste your resume text here…&#10;&#10;Tip: include your skills, experience, projects and education sections for the most accurate score." spellcheck="false"></textarea>
+        <div class="panel-actions">
+          <label class="btn btn-small btn-ghost file-btn">
+            📄 Upload .txt / .pdf
+            <input type="file" id="file-input" accept=".txt,.pdf,text/plain,application/pdf" hidden />
+          </label>
+          <button class="btn btn-small btn-ghost" id="btn-clear-resume" type="button">Clear</button>
+        </div>
+        <p class="hint" id="file-hint">PDF text is extracted locally with pdf.js — the file is never uploaded.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3><span class="step">2</span> Job description</h3>
+          <span class="word-count" id="jd-count">0 words</span>
+        </div>
+        <label class="sr-only" for="jd-input">Job description text</label>
+        <textarea id="jd-input" rows="14" placeholder="Paste the job description you're applying to…&#10;&#10;The analyzer extracts the skills this job asks for and checks which ones your resume already proves." spellcheck="false"></textarea>
+        <div class="panel-actions">
+          <button class="btn btn-small btn-ghost" id="btn-sample" type="button">✨ Load sample</button>
+          <button class="btn btn-small btn-ghost" id="btn-clear-jd" type="button">Clear</button>
+        </div>
+        <p class="hint">No job description handy? You can still analyze — the score then focuses on resume quality.</p>
+      </div>
+    </div>
+
+    <div class="analyze-row">
+      <button class="btn btn-primary btn-big" id="btn-analyze" type="button">Analyze resume →</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div id="results" class="results" hidden>
+      <div class="section-head">
+        <p class="section-tag">02 — Your report</p>
+        <h2>Analysis results</h2>
+      </div>
+
+      <div class="score-grid">
+        <div class="panel score-panel">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 200 200" role="img" aria-label="Overall score gauge">
+              <circle class="gauge-track" cx="100" cy="100" r="84" />
+              <circle class="gauge-fill" id="gauge-fill" cx="100" cy="100" r="84" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-number" id="score-number">0</span>
+              <span class="gauge-label">/ 100 ATS score</span>
+            </div>
+          </div>
+          <p class="verdict" id="verdict"></p>
+          <div class="report-actions">
+            <button class="btn btn-small btn-ghost" id="btn-copy" type="button">📋 Copy report</button>
+            <button class="btn btn-small btn-ghost" id="btn-download" type="button">⬇ Download .txt</button>
+          </div>
+        </div>
+
+        <div class="panel breakdown-panel">
+          <h3>Score breakdown</h3>
+          <div id="breakdown"></div>
+          <div class="mini-stats" id="mini-stats"></div>
+        </div>
+      </div>
+
+      <div class="skills-grid">
+        <div class="panel">
+          <h3 class="panel-title"><span class="dot dot-green"></span> Matched skills <span class="count-badge" id="matched-count"></span></h3>
+          <div class="chips" id="matched-chips"></div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title"><span class="dot dot-pink"></span> Missing skills <span class="count-badge" id="missing-count"></span></h3>
+          <div class="chips" id="missing-chips"></div>
+          <p class="hint">Only add a missing skill if you genuinely have it — then prove it with a project or bullet point.</p>
+        </div>
+      </div>
+
+      <div class="skills-grid">
+        <div class="panel">
+          <h3 class="panel-title">Section &amp; quality checks</h3>
+          <ul class="checks" id="checks"></ul>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">Fix these first 🎯</h3>
+          <ol class="suggestions" id="suggestions"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state panel" id="empty-state">
+      <div class="empty-icon" aria-hidden="true">◎</div>
+      <h3>Your report will appear here</h3>
+      <p>Paste a resume (or hit <strong>Load sample</strong>) and press <strong>Analyze</strong> to see your score, matched &amp; missing skills, and exactly what to fix.</p>
+    </div>
+  </section>
+
+  <section class="container how" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+      <p class="section-tag">03 — How it works</p>
+      <h2 id="how-title">Honest scoring, no black box</h2>
+    </div>
+    <div class="how-grid">
+      <article class="panel how-card"><span class="how-num">01</span><h3>Keyword match — 40 pts</h3><p>Skills are extracted from the job description using a 200+ term dictionary with aliases (JS = JavaScript, Node = Node.js) and matched against your resume.</p></article>
+      <article class="panel how-card"><span class="how-num">02</span><h3>Sections &amp; contact — 25 pts</h3><p>Experience, education, skills, projects and contact details — the sections ATS parsers and recruiters look for first.</p></article>
+      <article class="panel how-card"><span class="how-num">03</span><h3>Impact language — 20 pts</h3><p>Strong action verbs (built, shipped, reduced…) and quantified results (%, users, ms) are what separate a task list from achievements.</p></article>
+      <article class="panel how-card"><span class="how-num">04</span><h3>Length &amp; readability — 15 pts</h3><p>Too short looks thin, too long gets skimmed. We check word count and sentence complexity against recruiter-friendly ranges.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p><strong>Built by Muhammad Sufyan</strong> — CS student · MERN · Flutter · Firebase · AI integration</p>
+    <nav class="footer-links" aria-label="Author links">
+      <a href="https://github.com/Sufyan2256462" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/m-sufyan-80750a2b0/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://sufyan-3d-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">3D Portfolio</a>
+    </nav>
+    <p class="footer-note">Privacy: analysis runs entirely in your browser. Nothing you paste or upload is sent anywhere.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="script.js" defer></script>
+</body>
+</html>
